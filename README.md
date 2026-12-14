@@ -1,7 +1,10 @@
 <h1 align="center">
   <img src="docs/images/boosters.webp" width="100%" alt="Boosters">
-  <small>AI-generated image </small>
 </h1>
+
+<p align="center">
+  <sub>This image was generated with AI.</sub>
+</p>
 
 <p align="center">
   <a href="https://modrinth.com/mod/boosters"><img src="docs/images/modrinth.svg" width="32%" alt="Download Boosters on Modrinth"></a>
