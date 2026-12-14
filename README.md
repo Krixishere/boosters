@@ -1,47 +1,115 @@
+<h1 align="center">
+  <img src="docs/images/boosters.webp" width="100%" alt="Boosters">
+</h1>
 
-<img width="100" height="100" alt="Frame 1 (1)" src="https://github.com/user-attachments/assets/d6862ce3-91bf-45ba-8a8b-5243d558945f" />
+<p align="center">
+  <a href="https://modrinth.com/mod/boosters"><img src="docs/images/modrinth.svg" width="32%" alt="Download Boosters on Modrinth"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/boosters"><img src="docs/images/curseforge.svg" width="32%" alt="Download Boosters on CurseForge"></a>
+  <a href="https://github.com/Krixishere/boosters"><img src="docs/images/github.svg" width="32%" alt="View the Boosters source on GitHub"></a>
+</p>
 
-# Boosters
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="#presets">Presets</a> ·
+  <a href="#compatibility">Compatibility</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-A Fabric performance mod for Minecraft 26.3. A NeoForge port with the same feature set lives in [`neoforge/`](neoforge/).
+**Boosters** is a performance mod for **Minecraft: Java Edition**. It slows down updates for distant mobs, dropped items and block entities, and limits how far away you see entities, shadows and particles.
 
-Features:
+Try it near a busy farm, a village or a storage room full of chests. In a quiet world with few entities, you may see little difference.
 
-- one-click presets: **Quality / Balanced / Performance / Extreme** (plus Custom once you tweak anything) - pick how aggressive it is without touching individual sliders
-- throttles AI for distant mobs beyond what vanilla already does (configurable distance/intervals) - benefit scales with mob density, biggest with farms/villages/mob clusters, marginal for a lone player with few mobs around
-- adds a hard distance cutoff for entity rendering (nametags + ground shadows included) on top of vanilla's existing off-screen/frustum culling
-- throttles ticking of distant block entities (furnaces, signs, etc. - excluding hoppers/pistons/beacons/conduits/brewing stands/sculk so gameplay logic isn't affected) - not something vanilla does on its own
-- throttles ticking of distant dropped items and XP orbs (farm/mob-drop piles) - physics, stack merging and despawning still happen, just less often
-- reduces particle count by distance and density, stacking with (not replacing) vanilla's own Particles video setting
-- limits the render distance of block entity renderer detail (chests, signs, skulls, banners) - not configurable in vanilla
-- detects installed optimization mods (Sodium, Lithium, C2ME, EntityCulling, Starlight, FerriteCore, Krypton, Noisium, ModernFix, ImmediatelyFast, VMP, Bobby, Iris) and automatically defers to dedicated solutions (e.g. EntityCulling) instead of duplicating their work
-- automatically pulls thresholds in further when Sodium is detected, since Sodium removes the GPU bottleneck and makes the CPU-side throttling pay off more
-- live status line on the F3 debug screen showing what it's actually doing right now (throttled/culled counts per second), not just that it's installed
+## Installation
 
-## Pair it with Sodium
+Choose a file that matches **both** your Minecraft version and your loader. Check [Modrinth versions](https://modrinth.com/mod/boosters/versions) or [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/boosters/files/all) for new releases.
 
-Boosters throttles game logic and decides what gets sent to the renderer - it doesn't replace the chunk renderer itself, that's a completely different (and much bigger) undertaking. If you want the biggest FPS gain from world rendering, install [Sodium](https://modrinth.com/mod/sodium) alongside Boosters. They don't overlap: Sodium rewrites how chunks get drawn, Boosters reduces how much game logic and how many entities/particles need to be considered in the first place.
+| Minecraft | Loader | Boosters | Required client mods |
+| --- | --- | --- | --- |
+| 26.3 | Fabric | [1.3.4.1](https://modrinth.com/mod/boosters/version/z8XAGov9) | [Fabric API][fabric-api] and [Cloth Config API][cloth] |
+| 26.2 | Fabric | [1.3.2](https://modrinth.com/mod/boosters/version/BJMP8qBA) | [Fabric API][fabric-api] and [Cloth Config API][cloth] |
+| 26.2 | NeoForge | [1.3.2](https://modrinth.com/mod/boosters/version/kWWnkKRA) | [Cloth Config API][cloth] |
 
-## In-game settings
+1. Use **Java 25** and install the matching loader in your launcher.
+2. Install Boosters and the dependencies in the same profile. For a manual install, put the matching `.jar` files in that profile's `mods/` folder.
+3. Launch Minecraft, enter a world and press <kbd>;</kbd> to open Boosters. You can rebind the key in **Controls**.
 
-- With [Mod Menu](https://modrinth.com/mod/modmenu) installed (requires [Cloth Config API](https://modrinth.com/mod/cloth-config)): Options → Mods → Boosters → Config
-- Without Mod Menu: a keybind (default `;`, rebindable in Controls) opens the same settings screen
-- Config is saved to `config/boosters.json`
+On Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) adds a shortcut to the settings. On NeoForge, open **Mods → Boosters → Config**. Both builds save settings in `config/boosters.json`.
 
-## Requirements
+## Presets
 
-- JDK 25
-- Cloth Config API (required, for the settings screen)
-- Mod Menu (optional, for convenient access from the mod list)
+Start with **Performance**, the default. If mobs disappear too close to you, try **Balanced** or **Quality**. **Extreme** cuts the most detail at a distance.
 
-## Build
+| Preset | Mob AI slows beyond | Entity render limit | Nametags and shadows | Particle density |
+| --- | ---: | ---: | ---: | ---: |
+| Quality | 64 blocks | 160 blocks | 64 blocks | 80% |
+| Balanced | 40 blocks | 112 blocks | 48 blocks | 60% |
+| **Performance** | **24 blocks** | **72 blocks** | **32 blocks** | **35%** |
+| Extreme | 16 blocks | 48 blocks | 20 blocks | 15% |
 
-```
-./gradlew build
-```
+These are the [base settings](src/main/java/com/boosters/BoostersPreset.java) before [compatibility adjustments](#compatibility). Save a preset, then reopen the screen to fine-tune it. If your values no longer match a preset, Boosters shows **Custom**. Changing presets preserves feature switches and exclusions.
 
-## Run the dev client
+### What happens to a named sheep?
 
-```
-./gradlew runClient
-```
+![Performance preset illustration. At 16 blocks Woolly has a name and a shadow. At 48 blocks only the sheep is visible. At 80 blocks the sheep is hidden.](docs/images/distance.svg)
+
+With **Performance**, Boosters hides Woolly's name and shadow beyond 32 blocks. Past 72 blocks, it stops drawing the sheep too. Woolly stays in the world. You can adjust both distances separately under **Entity Rendering**.
+
+## What else changes?
+
+- **Mob AI** updates less often as mobs move farther from the nearest player. This affects sensing, target selection and navigation within simulation distance.
+- **Dropped items and XP orbs** tick less often in distant piles. Movement, merging and despawning can take longer.
+- **Block entities** such as furnaces can run more slowly at a distance. Hoppers, pistons, beacons, conduits, brewing stands, sculk sensors and sculk shriekers are excluded by default. Edit **Block Entities → Excluded types** if a machine needs normal timing.
+- **Block entity renderers** have a separate distance limit for details such as sign text, chest lids, skulls and banners.
+- **Particles** have a distance cutoff and a chance to spawn within that range. The density setting applies alongside Minecraft's own **Particles** option.
+
+In multiplayer, installing Boosters on your client changes what you see. Mob AI and server-side ticking depend on what runs on the server. In singleplayer, both run on your machine.
+
+## Compatibility
+
+**Sodium on Fabric** and **Embeddium on NeoForge** handle chunk rendering. When Boosters detects the matching renderer, it reduces distance thresholds by 25% by default. For example, the 72-block limit becomes 54 blocks. Turn off **Extra aggressive** under **Compatibility** to restore the preset distances.
+
+**EntityCulling** takes over the main entity visibility check by default. Boosters still applies its own limits to nametags and shadows. **Lithium** can run alongside Boosters on Fabric without changing the preset.
+
+## Compare in your world
+
+Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active preset, then toggle **Presets → Enable Boosters** and save. Compare several readings from the same view with the same render distance and other mods.
+
+<details>
+<summary>See an in-game comparison and read the F3 display</summary>
+
+![Two Minecraft debug views of the same treeline, with vanilla on the left and Boosters on the right.](docs/images/f3.webp)
+
+This [original comparison](https://modrinth.com/mod/boosters) shows two individual FPS readings. Results depend on the scene, hardware and settings.
+
+Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many updates, entity draws and particles Boosters skipped per second. Those counters measure skipped work. Use Minecraft's FPS display to check frame rate.
+
+</details>
+
+## Build from source
+
+Both source trees target Minecraft 26.3. The [NeoForge source](neoforge/) targets a newer game version than the published NeoForge file above. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
+
+With **JDK 25**, run the Gradle wrapper from the directory for your loader.
+
+| Loader | Directory | Build | Start a development client |
+| --- | --- | --- | --- |
+| Fabric | Repository root | `./gradlew build` | `./gradlew runClient` |
+| NeoForge | `neoforge/` | `./gradlew build` | `./gradlew runClient` |
+
+On Windows, use `.\gradlew.bat` in place of `./gradlew`. Each build writes its JAR to its own `build/libs/` directory.
+
+## Bugs and security
+
+[Report a bug](https://github.com/Krixishere/boosters/issues) with your Minecraft version, loader, Boosters version, preset and steps to reproduce it.
+
+For a suspected vulnerability, [report it privately](https://github.com/Krixishere/boosters/security/advisories/new). The [security policy](SECURITY.md) explains what to include and how to keep sensitive details private.
+
+## License and credits
+
+Boosters by [Krixishere](https://github.com/Krixishere) is available under the **MIT license** for [Fabric](LICENSE) and [NeoForge](neoforge/LICENSE). You can include it in modpacks, modify it and redistribute it. Keep the copyright and permission notices with copies or substantial portions of the software.
+
+The NeoForge project template has its [own MIT notice](neoforge/TEMPLATE_LICENSE.txt). Platform icons come from [Simple Icons](https://simpleicons.org/).
+
+[fabric-api]: https://modrinth.com/mod/fabric-api
+[cloth]: https://modrinth.com/mod/cloth-config

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="66" viewBox="0 0 272 66" role="img" aria-labelledby="title">
+  <title id="title">Download from CurseForge</title>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="0.35">
+      <stop stop-color="#502e2d"/>
+      <stop offset="0.65" stop-color="#0b1b2b"/>
+    </linearGradient>
+  </defs>
+  <path fill="#ce4f21" d="M8 0h256v4h4v4h4v50h-4v4h-4v4H8v-4H4v-4H0V8h4V4h4z"/>
+  <path fill="url(#surface)" d="M8 2h256v4h4v4h2v44h-2v4h-4v3H8v-3H4v-4H2V10h2V6h4z"/>
+  <path fill="#ff935e" opacity=".21" d="M8 2h256v2H8zM4 6h4v4H4zM264 6h4v4h-4z"/>
+  <!-- Platform mark from Simple Icons -->
+  <path fill="#ff935e" transform="translate(19 14) scale(1.5)" d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/>
+  <text x="69" y="41" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="28">CurseForge</text>
+  <path fill="#ff935e" transform="translate(232 21)" d="M8 0h4v8h5v3h-3v3h-3v2H9v-2H6v-3H3V8h5zM0 16h4v2h12v-2h4v5H0z"/>
+</svg>
