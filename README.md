@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="docs/images/boosters.webp" width="100%" alt="Boosters">
-  image make by AI
+  <small>AI-generated image </small>
 </h1>
 
 <p align="center">
