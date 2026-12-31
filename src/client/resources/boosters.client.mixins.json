@@ -3,12 +3,20 @@
 	"package": "com.boosters.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"BlockEntityOcclusionMixin",
 		"BlockEntityRendererDistanceMixin",
 		"DebugScreenEntryListMixin",
 		"EntityDistanceCullMixin",
 		"EntityNameTagCullMixin",
+		"EntityOcclusionMixin",
 		"EntityShadowCullMixin",
-		"ParticleReductionMixin"
+		"FogMixin",
+		"ParticleReductionMixin",
+		"SkyDetailMixin",
+		"SpriteAnimationMixin",
+		"SpriteContentsMixin",
+		"UnfocusedFpsMixin",
+		"WeatherMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

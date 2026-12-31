@@ -32,6 +32,7 @@ public final class BoostersClientTick {
 			toggle(client);
 		}
 
+		OcclusionCulling.tick(client);
 		if (++tickCounter >= TICKS_PER_SECOND) {
 			tickCounter = 0;
 			BoostersStats.snapshotAndReset();

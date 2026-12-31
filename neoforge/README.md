@@ -5,6 +5,9 @@ A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boost
 - one-click presets: **Quality / Balanced / Performance / Extreme** (plus Custom once you tweak anything) - pick how aggressive it is without touching individual sliders
 - throttles AI for distant mobs beyond what vanilla already does (configurable distance/intervals) - benefit scales with mob density, biggest with farms/villages/mob clusters, marginal for a lone player with few mobs around
 - adds a hard distance cutoff for entity rendering (with a shorter one for nametags) on top of vanilla's existing off-screen/frustum culling - players, bosses, glowing entities and vehicles carrying players stay visible
+- skips mobs, items and chests that are completely behind solid blocks (left to EntityCulling when installed, off with shader mods)
+- faster explosions with the same result, and a limit on smoke when lots of TNT goes off at once (explosions are left to Lithium when installed)
+- graphics switches vanilla doesn't have: block animations, rain and snow, sun and moon, stars, render distance fog and a background FPS limit, with **Full / Light / Potato** profiles
 - throttles ticking of distant block entities (furnaces, signs, etc. - excluding hoppers/pistons/beacons/conduits/brewing stands/sculk so gameplay logic isn't affected) - not something vanilla does on its own
 - throttles ticking of dropped items and XP orbs lying still far away (farm/mob-drop piles) - moving items keep full speed, stack merging and despawning keep vanilla timing
 - reduces particle count by distance and density, stacking with (not replacing) vanilla's own Particles video setting

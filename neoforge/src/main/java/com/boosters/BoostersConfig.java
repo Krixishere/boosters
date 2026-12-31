@@ -57,6 +57,9 @@ public final class BoostersConfig {
 	/** Entity ids that are rendered at any distance vanilla allows. */
 	public List<String> entityCullingExcludeTypes = DEFAULT_CULLING_EXCLUDES;
 
+	/** Skips entities and block entities that are completely behind solid blocks. */
+	public boolean enableOcclusionCulling = true;
+
 	// --- Block entity (chest, furnace, sign, etc.) tick throttling ---
 	public boolean enableBlockEntityThrottle = true;
 	public int blockEntityThrottleStartDistance = 32;
@@ -89,6 +92,27 @@ public final class BoostersConfig {
 	// --- Adaptive mode (client-side): pull render distances in further while FPS is below the target ---
 	public boolean enableAdaptiveMode = false;
 	public int adaptiveTargetFps = 60;
+
+	// --- Explosions ---
+	/** Server side: reads each block once per explosion instead of once per ray step. Same result, less work. */
+	public boolean fastExplosions = true;
+	/** Client side: smoke clouds started per tick. Only mass explosions ever reach it. */
+	public boolean limitExplosionSmoke = true;
+	public int maxExplosionSmokePerTick = 32;
+
+	// --- Graphics (client-side, cosmetic) ---
+	public GraphicsProfile graphicsProfile = GraphicsProfile.FULL;
+	public boolean animateWater = true;
+	public boolean animateLava = true;
+	public boolean animateFire = true;
+	public boolean animatePortals = true;
+	public boolean animateOtherBlocks = true;
+	public boolean showWeather = true;
+	public boolean showSunAndMoon = true;
+	public boolean showStars = true;
+	public boolean showDistanceFog = true;
+	public boolean limitUnfocusedFps = false;
+	public int unfocusedFps = 30;
 
 	// --- Compatibility with other optimization mods ---
 	/** When a dedicated entity-culling mod is detected, let it own culling instead of fighting it. */
@@ -155,6 +179,9 @@ public final class BoostersConfig {
 		particleCullDistance = Math.clamp(particleCullDistance, 2.0, 128.0);
 		blockEntityRendererDistanceMultiplier = Math.clamp(blockEntityRendererDistanceMultiplier, 0.1, 1.0);
 		adaptiveTargetFps = Math.clamp(adaptiveTargetFps, 20, 240);
+		maxExplosionSmokePerTick = Math.clamp(maxExplosionSmokePerTick, 1, 200);
+		unfocusedFps = Math.clamp(unfocusedFps, 5, 120);
+		graphicsProfile = GraphicsProfile.matching(this);
 	}
 
 	private static List<String> withoutNulls(List<String> list, List<String> fallback) {

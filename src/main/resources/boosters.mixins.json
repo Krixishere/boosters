@@ -6,7 +6,8 @@
 		"MobAiThrottleMixin",
 		"BlockEntityThrottleMixin",
 		"ItemEntityThrottleMixin",
-		"ExperienceOrbThrottleMixin"
+		"ExperienceOrbThrottleMixin",
+		"ServerExplosionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

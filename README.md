@@ -20,7 +20,7 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-**Boosters** is a performance mod for **Minecraft: Java Edition**. It slows down updates for distant mobs, dropped items and block entities, and limits how far away you see entities, nametags and particles.
+**Boosters** is a performance mod for **Minecraft: Java Edition**. It slows down updates for distant mobs, dropped items and block entities, and limits how far away you see entities, nametags and particles. It also skips mobs and chests hidden behind walls, speeds up explosions and adds graphics switches vanilla doesn't have.
 
 Try it near a busy farm, a village or a storage room full of chests. In a quiet world with few entities, you may see little difference.
 
@@ -71,13 +71,28 @@ With **Performance**, Boosters hides Woolly's name beyond 32 blocks. Minecraft f
 
 Players, the ender dragon, withers, end crystals, ghasts and lightning ignore the limit, as do glowing entities and vehicles carrying a player. Edit **Always render these entities** to change the list.
 
+## Graphics
+
+New in 1.5.0. The **Graphics** tab has switches that vanilla doesn't offer, and none of them need Sodium. Everything starts switched on, so nothing changes until you pick a profile.
+
+| Profile | Block animations | Rain and snow | Sun and moon | Stars |
+| --- | --- | --- | --- | --- |
+| **Full** | All | Shown | Shown | Shown |
+| Light | Water, lava and fire only | Shown | Shown | Hidden |
+| Potato | None | Hidden | Hidden | Hidden |
+
+You can also set each switch yourself, remove the fog at the edge of your render distance, and limit FPS while another window is in front. Fog in water, lava and the Nether always stays.
+
 ## What else changes?
+
+- **Mobs, items and chests behind walls** aren't drawn. Minecraft already skips terrain behind you and sealed-off chunk sections, but it draws every mob in a section as long as you can see any part of that section. Players, glowing entities and permanent name tags are always drawn. A mob seen only through a very narrow gap can occasionally be missed. Turn this off under **Entity Rendering → Skip what's behind walls**.
+- **Explosions** read each block once instead of again for every ray, which helps most with large TNT chains. The same blocks break and the same damage is dealt. When lots of TNT goes off in one tick, only the first 32 explosions create a smoke cloud. Both settings are under **Explosions**.
 
 - **Mob AI** updates less often as mobs move farther from the nearest player. This affects sensing and decisions within simulation distance. Mobs still follow their path, and mobs that are fighting keep their full AI. Withers and wardens are excluded by default. Add `minecraft:villager` under **Mob AI → Never throttle these mobs** if a distant villager farm needs vanilla timing.
 - **Dropped items and XP orbs** tick less often once they lie still far from every player. Moving items keep full speed, and merging and despawning keep vanilla timing.
 - **Block entities** such as furnaces can run more slowly at a distance. Hoppers, pistons, beacons, conduits, brewing stands, sculk sensors and sculk shriekers are excluded by default. Edit **Block Entities → Excluded types** if a machine needs normal timing.
 - **Block entity renderers** have a separate distance limit for details such as sign text, chest lids, skulls and banners.
-- **Particles** have a distance cutoff and a chance to spawn within that range. The density setting applies alongside Minecraft's own **Particles** option. Particles the game always forces to show, such as explosions, are never dropped.
+- **Particles** have a distance cutoff and a chance to spawn within that range. The density setting applies alongside Minecraft's own **Particles** option. Particles the game always forces to show, such as explosions, aren't affected, apart from the smoke limit above.
 
 In multiplayer, installing Boosters on your client changes what you see. Mob AI and server-side ticking depend on what runs on the server. In singleplayer, both run on your machine.
 
@@ -85,7 +100,7 @@ In multiplayer, installing Boosters on your client changes what you see. Mob AI 
 
 **Sodium** handles chunk rendering. When Boosters detects it (or Embeddium on NeoForge), it reduces distance thresholds by 25% by default. For example, the 72-block limit becomes 54 blocks. Turn off **Extra aggressive** under **Compatibility** to restore the preset distances.
 
-**EntityCulling** takes over the main entity visibility check by default. Boosters still applies its own limit to nametags. **Lithium** can run alongside Boosters without changing the preset.
+**EntityCulling** takes over the main entity visibility check by default. Boosters still applies its own limit to nametags. **Lithium** can run alongside Boosters without changing the preset, and Boosters leaves explosions to it. With **Iris** or **EntityCulling** installed, Boosters doesn't skip things behind walls.
 
 ## Compare in your world
 
@@ -106,7 +121,7 @@ Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many 
 
 ## Build from source
 
-Both source trees contain Boosters 1.4.0 for Minecraft 26.4.1, which is newer than the published files above. The [NeoForge source](neoforge/) builds against a NeoForge beta. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
+Both source trees contain Boosters 1.5.0 for Minecraft 26.4.1, which is newer than the published files above. The [NeoForge source](neoforge/) builds against a NeoForge beta. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
 
 With **JDK 25**, run the Gradle wrapper from the directory for your loader.
 
