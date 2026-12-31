@@ -5,7 +5,6 @@ import com.boosters.BoostersStats;
 import com.boosters.compat.ModCompat;
 import com.boosters.util.ThrottleUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -21,16 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * timing-sensitive or visibly animated (hoppers, pistons, beacons, ...) are
  * excluded via {@link BoostersConfig#blockEntityThrottleExcludeTypes}.
  *
- * <p>Like {@link MobAiThrottleMixin}, the nearest-player search only runs once every
- * {@link #RECHECK_INTERVAL_TICKS} ticks per block entity, not on every single tick -
- * a block entity's distance to the player doesn't change fast enough for per-tick
- * precision to matter, and checking it that often was costing more than it saved.
+ * <p>The exclusion check and nearest-player search only run every few ticks: both the
+ * type name lookup and the search cost more than most block entities' own tick.
  */
 @Mixin(targets = "net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity")
 public abstract class BlockEntityThrottleMixin {
-
-	private static final double SEARCH_RADIUS = 1_000_000.0;
-	private static final int RECHECK_INTERVAL_TICKS = 10;
 
 	@Shadow
 	@Final
@@ -55,40 +49,36 @@ public abstract class BlockEntityThrottleMixin {
 			return;
 		}
 
-		String type = getType();
-		for (String excluded : config.blockEntityThrottleExcludeTypes) {
-			if (type.contains(excluded)) {
-				return;
-			}
-		}
-
 		Level level = blockEntity.getLevel();
 		if (level == null) {
 			return;
 		}
 
 		long gameTime = level.getGameTime();
-		BlockPos pos = getPos();
+		int salt = getPos().hashCode();
 
 		if (gameTime >= boosters$nextRecheckTick) {
-			double startDistance = config.blockEntityThrottleStartDistance * ModCompat.distanceMultiplier();
-			double maxDistance = startDistance * 3.0;
-
-			double cx = pos.getX() + 0.5;
-			double cy = pos.getY() + 0.5;
-			double cz = pos.getZ() + 0.5;
-
-			Player nearest = level.getNearestPlayer(cx, cy, cz, SEARCH_RADIUS, false);
-			double distance = nearest == null ? maxDistance : Math.sqrt(nearest.distanceToSqr(cx, cy, cz));
-
-			boosters$cachedInterval = ThrottleUtil.intervalForDistance(distance, startDistance,
-					maxDistance, 1, config.blockEntityThrottleIntervalTicks);
-			boosters$nextRecheckTick = gameTime + RECHECK_INTERVAL_TICKS;
+			boosters$cachedInterval = boosters$computeInterval(level, config);
+			boosters$nextRecheckTick = ThrottleUtil.nextRecheck(gameTime, salt);
 		}
 
-		if (!ThrottleUtil.shouldTick(gameTime, pos.hashCode(), boosters$cachedInterval)) {
+		if (!ThrottleUtil.shouldTick(gameTime, salt, boosters$cachedInterval)) {
 			BoostersStats.incrementBlockEntityTicksSkipped();
 			ci.cancel();
 		}
+	}
+
+	@Unique
+	private int boosters$computeInterval(Level level, BoostersConfig config) {
+		String type = getType();
+		for (String excluded : config.blockEntityThrottleExcludeTypes) {
+			if (type.contains(excluded)) {
+				return 1;
+			}
+		}
+		BlockPos pos = getPos();
+		double startDistance = config.blockEntityThrottleStartDistance * ModCompat.distanceMultiplier();
+		return ThrottleUtil.intervalForNearestPlayer(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+				startDistance, startDistance * 3.0, 1, config.blockEntityThrottleIntervalTicks);
 	}
 }

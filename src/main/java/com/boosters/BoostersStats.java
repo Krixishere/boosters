@@ -1,85 +1,77 @@
 package com.boosters;
 
+import java.util.concurrent.atomic.LongAdder;
+
 /**
  * Live counters incremented by the throttling/culling mixins, snapshotted once per
- * second into "per second" rates for display (e.g. the F3 status line). Shared
- * between the main and client source sets since, in singleplayer, both run in the
- * same JVM (integrated server) - this does not reflect a remote dedicated server.
+ * second into "per second" rates for display on the F3 screen. Shared between the main
+ * and client source sets since, in singleplayer, both run in the same JVM (integrated
+ * server) - this does not reflect a remote dedicated server.
  *
- * <p>Each counter has exactly one writer thread (the AI/block-entity ones are only
- * ever incremented from the world tick thread, the entity/particle ones only from
- * the render thread) and is only ever reset from {@link #snapshotAndReset()} on the
- * render thread. That single-writer/single-resetter pattern means a plain
- * {@code volatile int} is enough for correct visibility - an {@code AtomicInteger}'s
- * compare-and-swap retry loop buys nothing here and was measurably adding overhead
- * at the tens-of-thousands-of-increments-per-second range this mod can hit.
+ * <p>Items and block entities tick on both the server and the client thread, so these
+ * need {@link LongAdder}: it stays cheap under contention and doesn't lose increments.
  */
 public final class BoostersStats {
 	private BoostersStats() {
 	}
 
-	private static volatile int aiStepsSkipped;
-	private static volatile int blockEntityTicksSkipped;
-	private static volatile int itemTicksSkipped;
-	private static volatile int entitiesCulled;
-	private static volatile int particlesDropped;
+	private static final LongAdder aiStepsSkipped = new LongAdder();
+	private static final LongAdder blockEntityTicksSkipped = new LongAdder();
+	private static final LongAdder itemTicksSkipped = new LongAdder();
+	private static final LongAdder entitiesCulled = new LongAdder();
+	private static final LongAdder particlesDropped = new LongAdder();
 
-	private static volatile int aiStepsSkippedPerSecond;
-	private static volatile int blockEntityTicksSkippedPerSecond;
-	private static volatile int itemTicksSkippedPerSecond;
-	private static volatile int entitiesCulledPerSecond;
-	private static volatile int particlesDroppedPerSecond;
+	private static volatile long aiStepsSkippedPerSecond;
+	private static volatile long blockEntityTicksSkippedPerSecond;
+	private static volatile long itemTicksSkippedPerSecond;
+	private static volatile long entitiesCulledPerSecond;
+	private static volatile long particlesDroppedPerSecond;
 
 	public static void incrementAiStepsSkipped() {
-		aiStepsSkipped++;
+		aiStepsSkipped.increment();
 	}
 
 	public static void incrementBlockEntityTicksSkipped() {
-		blockEntityTicksSkipped++;
+		blockEntityTicksSkipped.increment();
 	}
 
 	public static void incrementItemTicksSkipped() {
-		itemTicksSkipped++;
+		itemTicksSkipped.increment();
 	}
 
 	public static void incrementEntitiesCulled() {
-		entitiesCulled++;
+		entitiesCulled.increment();
 	}
 
 	public static void incrementParticlesDropped() {
-		particlesDropped++;
+		particlesDropped.increment();
 	}
 
 	public static void snapshotAndReset() {
-		aiStepsSkippedPerSecond = aiStepsSkipped;
-		blockEntityTicksSkippedPerSecond = blockEntityTicksSkipped;
-		itemTicksSkippedPerSecond = itemTicksSkipped;
-		entitiesCulledPerSecond = entitiesCulled;
-		particlesDroppedPerSecond = particlesDropped;
-		aiStepsSkipped = 0;
-		blockEntityTicksSkipped = 0;
-		itemTicksSkipped = 0;
-		entitiesCulled = 0;
-		particlesDropped = 0;
+		aiStepsSkippedPerSecond = aiStepsSkipped.sumThenReset();
+		blockEntityTicksSkippedPerSecond = blockEntityTicksSkipped.sumThenReset();
+		itemTicksSkippedPerSecond = itemTicksSkipped.sumThenReset();
+		entitiesCulledPerSecond = entitiesCulled.sumThenReset();
+		particlesDroppedPerSecond = particlesDropped.sumThenReset();
 	}
 
-	public static int aiStepsSkippedPerSecond() {
+	public static long aiStepsSkippedPerSecond() {
 		return aiStepsSkippedPerSecond;
 	}
 
-	public static int blockEntityTicksSkippedPerSecond() {
+	public static long blockEntityTicksSkippedPerSecond() {
 		return blockEntityTicksSkippedPerSecond;
 	}
 
-	public static int itemTicksSkippedPerSecond() {
+	public static long itemTicksSkippedPerSecond() {
 		return itemTicksSkippedPerSecond;
 	}
 
-	public static int entitiesCulledPerSecond() {
+	public static long entitiesCulledPerSecond() {
 		return entitiesCulledPerSecond;
 	}
 
-	public static int particlesDroppedPerSecond() {
+	public static long particlesDroppedPerSecond() {
 		return particlesDroppedPerSecond;
 	}
 }

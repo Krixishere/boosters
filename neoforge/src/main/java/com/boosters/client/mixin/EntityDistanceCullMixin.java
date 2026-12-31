@@ -2,11 +2,15 @@ package com.boosters.client.mixin;
 
 import com.boosters.BoostersConfig;
 import com.boosters.BoostersStats;
+import com.boosters.client.AdaptiveDistance;
 import com.boosters.compat.ModCompat;
+import com.boosters.util.EntityTypeFilter;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -20,24 +24,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityDistanceCullMixin {
 
+	@Unique
+	private static final EntityTypeFilter boosters$excluded = new EntityTypeFilter();
+
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-	private void boosters$cullDistantEntities(Entity entity, Frustum frustum, double camX, double camY, double camZ,
-			CallbackInfoReturnable<Boolean> cir) {
+	private void boosters$cullDistantEntities(Entity entity, Frustum culler, double camX, double camY, double camZ,
+			float partialTicks, CallbackInfoReturnable<Boolean> cir) {
 		BoostersConfig config = BoostersConfig.get();
 		if (!config.enabled || !config.enableEntityCulling || ModCompat.shouldDeferEntityCulling()) {
 			return;
 		}
 
-		double dx = entity.getX() - camX;
-		double dy = entity.getY() - camY;
-		double dz = entity.getZ() - camZ;
-		double distSq = dx * dx + dy * dy + dz * dz;
-		double maxDist = config.entityCullingMaxDistance * ModCompat.distanceMultiplier();
-		double maxDistSq = maxDist * maxDist;
-
-		if (distSq > maxDistSq) {
+		double maxDistance = config.entityCullingMaxDistance * AdaptiveDistance.multiplier();
+		if (entity.distanceToSqr(camX, camY, camZ) > maxDistance * maxDistance
+				&& !boosters$mustStayVisible(entity, config)) {
 			BoostersStats.incrementEntitiesCulled();
 			cir.setReturnValue(false);
 		}
+	}
+
+	/** Glowing entities are meant to be seen from afar, and a vehicle shouldn't vanish from under a visible player. */
+	@Unique
+	private static boolean boosters$mustStayVisible(Entity entity, BoostersConfig config) {
+		return boosters$excluded.matches(entity, config.entityCullingExcludeTypes)
+				|| entity.isCurrentlyGlowing()
+				|| entity.isVehicle() && entity.hasPassenger(passenger -> passenger instanceof Player);
 	}
 }

@@ -1,7 +1,7 @@
 package com.boosters.client.mixin;
 
 import com.boosters.BoostersConfig;
-import com.boosters.compat.ModCompat;
+import com.boosters.client.AdaptiveDistance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +23,7 @@ public abstract class EntityNameTagCullMixin {
 			return;
 		}
 
-		double cullDist = config.entityDetailCullDistance * ModCompat.distanceMultiplier();
+		double cullDist = config.entityDetailCullDistance * AdaptiveDistance.multiplier();
 		double cullSq = cullDist * cullDist;
 		if (distanceSq > cullSq) {
 			cir.setReturnValue(false);

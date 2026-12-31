@@ -17,11 +17,11 @@ import java.util.List;
  */
 public final class ModCompat {
 
-	/** How much tighter to pull in our own distance thresholds when Embeddium is present. */
-	private static final double EMBEDDIUM_DISTANCE_MULTIPLIER = 0.75;
+	/** How much tighter to pull in our own distance thresholds when Sodium is present. */
+	private static final double SODIUM_DISTANCE_MULTIPLIER = 0.75;
 
 	private static boolean entityCullingModPresent;
-	private static boolean embeddiumPresent;
+	private static boolean sodiumPresent;
 	private static boolean initialized;
 
 	// Built once during init() and never touched again - the F3 status line reads this
@@ -40,30 +40,33 @@ public final class ModCompat {
 
 		ModList mods = ModList.get();
 		entityCullingModPresent = mods.isLoaded("entityculling");
-		embeddiumPresent = mods.isLoaded("embeddium");
+		sodiumPresent = mods.isLoaded("sodium") || mods.isLoaded("embeddium");
 
+		checkMod(mods, "sodium", "Sodium");
 		checkMod(mods, "embeddium", "Embeddium");
 		checkMod(mods, "entityculling", "EntityCulling");
+		logIfPresent(mods, "lithium", "Lithium", "game logic optimization - Boosters's AI throttle is additive, not a duplicate");
 		logIfPresent(mods, "ferritecore", "FerriteCore", "RAM usage reduction - different subsystem, no conflict");
 		logIfPresent(mods, "krypton", "Krypton", "networking optimization - different subsystem, no conflict");
 		logIfPresent(mods, "noisium", "Noisium", "terrain noise generation optimization - different subsystem, no conflict");
 		logIfPresent(mods, "modernfix", "ModernFix", "mixed startup/memory/rendering optimization - different subsystem, no conflict");
+		logIfPresent(mods, "immediatelyfast", "ImmediatelyFast", "HUD/text/immediate-mode rendering optimization - different subsystem, no conflict");
 		logIfPresent(mods, "vmp", "VMP", "server chunk/network throughput optimization - different subsystem, no conflict");
 		logIfPresent(mods, "iris", "Iris", "shaders - different subsystem, no conflict");
 		if (entityCullingModPresent) {
 			BoostersMod.LOGGER.info(
 					"Detected a dedicated entity-culling mod (entityculling) - Boosters is disabling its own entity culling to avoid duplicating it.");
 		}
-		if (embeddiumPresent) {
+		if (sodiumPresent) {
 			BoostersMod.LOGGER.info(
-					"Detected Embeddium - Boosters is pulling its own distance thresholds in by {}x. Embeddium already removes "
+					"Detected Sodium - Boosters is pulling its own distance thresholds in by {}x. Sodium already removes "
 							+ "the GPU-side rendering bottleneck, so the CPU-side work Boosters targets (AI, entities, "
 							+ "particles) becomes relatively more of the remaining cost; throttling it harder pays off more.",
-					EMBEDDIUM_DISTANCE_MULTIPLIER);
+					SODIUM_DISTANCE_MULTIPLIER);
 		} else {
 			BoostersMod.LOGGER.info(
-					"Embeddium not detected - Boosters only throttles/culls, it doesn't replace the chunk renderer. "
-							+ "For the biggest FPS gain from world rendering itself, pair Boosters with Embeddium.");
+					"Sodium not detected - Boosters only throttles/culls, it doesn't replace the chunk renderer. "
+							+ "For the biggest FPS gain from world rendering itself, pair Boosters with Sodium.");
 		}
 
 		if (!detectedMods.isEmpty()) {
@@ -90,13 +93,13 @@ public final class ModCompat {
 
 	/**
 	 * Multiplier applied to distance thresholds (culling/throttling start distances).
-	 * Below 1.0 when Embeddium is present and the user hasn't opted out, pulling every
-	 * threshold closer to the player for extra throttling on top of what Embeddium already
+	 * Below 1.0 when Sodium is present and the user hasn't opted out, pulling every
+	 * threshold closer to the player for extra throttling on top of what Sodium already
 	 * buys on the rendering side.
 	 */
 	public static double distanceMultiplier() {
-		if (embeddiumPresent && BoostersConfig.get().extraAggressiveWithEmbeddium) {
-			return EMBEDDIUM_DISTANCE_MULTIPLIER;
+		if (sodiumPresent && BoostersConfig.get().extraAggressiveWithSodium) {
+			return SODIUM_DISTANCE_MULTIPLIER;
 		}
 		return 1.0;
 	}

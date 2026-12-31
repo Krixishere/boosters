@@ -2,51 +2,43 @@ package com.boosters.client.mixin;
 
 import com.boosters.BoostersConfig;
 import com.boosters.BoostersStats;
-import com.boosters.compat.ModCompat;
+import com.boosters.client.AdaptiveDistance;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Drops a fraction of particle spawns (density multiplier) and skips particles
- * spawned far from the camera entirely, since createParticle legitimately
- * returning null is part of the vanilla contract (see e.g. no-op providers).
+ * Drops a fraction of particle spawns (density multiplier) and skips particles spawned far
+ * from the camera entirely.
+ *
+ * <p>Hooks the level rather than ParticleEngine#createParticle: firework explosions call that
+ * directly and use the result without a null check, so returning null there crashes the game.
+ * Particles vanilla forces past its own limiter (explosions, sonic booms, signal smoke, ...)
+ * are left alone here too, since they tell the player something.
  */
-@Mixin(ParticleEngine.class)
+@Mixin(ClientLevel.class)
 public abstract class ParticleReductionMixin {
 
-	@Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
-	private void boosters$reduceParticles(ParticleOptions options, double x, double y, double z,
-			double dx, double dy, double dz, CallbackInfoReturnable<Particle> cir) {
+	@Inject(method = "doAddParticle", at = @At("HEAD"), cancellable = true)
+	private void boosters$reduceParticles(ParticleOptions particle, boolean overrideLimiter, boolean alwaysShowParticles,
+			double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
 		BoostersConfig config = BoostersConfig.get();
-		if (!config.enabled || !config.enableParticleReduction) {
+		if (overrideLimiter || !config.enabled || !config.enableParticleReduction) {
 			return;
 		}
 
-		Player player = Minecraft.getInstance().player;
-		if (player != null) {
-			double distSq = player.distanceToSqr(x, y, z);
-			double cullDist = config.particleCullDistance * ModCompat.distanceMultiplier();
-			double cullSq = cullDist * cullDist;
-			if (distSq > cullSq) {
-				BoostersStats.incrementParticlesDropped();
-				cir.setReturnValue(null);
-				return;
-			}
-		}
-
-		if (config.particleDensityMultiplier < 1.0
-				&& ThreadLocalRandom.current().nextDouble() >= config.particleDensityMultiplier) {
+		double cullDistance = config.particleCullDistance * AdaptiveDistance.multiplier();
+		double distanceSq = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z);
+		if (distanceSq > cullDistance * cullDistance
+				|| ThreadLocalRandom.current().nextDouble() >= config.particleDensityMultiplier) {
 			BoostersStats.incrementParticlesDropped();
-			cir.setReturnValue(null);
+			ci.cancel();
 		}
 	}
 }
