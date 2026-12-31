@@ -20,7 +20,7 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-**Boosters** is a performance mod for **Minecraft: Java Edition**. It slows down updates for distant mobs, dropped items and block entities, and limits how far away you see entities, shadows and particles.
+**Boosters** is a performance mod for **Minecraft: Java Edition**. It slows down updates for distant mobs, dropped items and block entities, and limits how far away you see entities, nametags and particles.
 
 Try it near a busy farm, a village or a storage room full of chests. In a quiet world with few entities, you may see little difference.
 
@@ -36,7 +36,7 @@ Choose a file that matches **both** your Minecraft version and your loader. Chec
 
 1. Use **Java 25** and install the matching loader in your launcher.
 2. Install Boosters and the dependencies in the same profile. For a manual install, put the matching `.jar` files in that profile's `mods/` folder.
-3. Launch Minecraft, enter a world and press <kbd>;</kbd> to open Boosters. You can rebind the key in **Controls**.
+3. Launch Minecraft, enter a world and press <kbd>;</kbd> to open Boosters. You can rebind the key in **Controls**, and bind **Turn Boosters on/off** there too.
 
 On Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) adds a shortcut to the settings. On NeoForge, open **Mods → Boosters → Config**. Both builds save settings in `config/boosters.json`.
 
@@ -44,7 +44,7 @@ On Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) adds a shortcut to the s
 
 Start with **Performance**, the default. If mobs disappear too close to you, try **Balanced** or **Quality**. **Extreme** cuts the most detail at a distance.
 
-| Preset | Mob AI slows beyond | Entity render limit | Nametags and shadows | Particle density |
+| Preset | Mob AI slows beyond | Entity render limit | Nametags | Particle density |
 | --- | ---: | ---: | ---: | ---: |
 | Quality | 64 blocks | 160 blocks | 64 blocks | 80% |
 | Balanced | 40 blocks | 112 blocks | 48 blocks | 60% |
@@ -53,31 +53,37 @@ Start with **Performance**, the default. If mobs disappear too close to you, try
 
 These are the [base settings](src/main/java/com/boosters/BoostersPreset.java) before [compatibility adjustments](#compatibility). Save a preset, then reopen the screen to fine-tune it. If your values no longer match a preset, Boosters shows **Custom**. Changing presets preserves feature switches and exclusions.
 
+### Adaptive distances
+
+New in 1.4.0 and off by default. Turn on **Presets → Adaptive distances** and pick a target FPS. While your frame rate stays below the target, Boosters shrinks its entity, nametag, particle and block entity render distances step by step, down to 50%. They grow back once you reach the target. Mob AI and other gameplay updates never depend on your FPS.
+
 ### What happens to a named sheep?
 
 ![Performance preset illustration. At 16 blocks Woolly has a name and a shadow. At 48 blocks only the sheep is visible. At 80 blocks the sheep is hidden.](docs/images/distance.svg)
 
-With **Performance**, Boosters hides Woolly's name and shadow beyond 32 blocks. Past 72 blocks, it stops drawing the sheep too. Woolly stays in the world. You can adjust both distances separately under **Entity Rendering**.
+With **Performance**, Boosters hides Woolly's name beyond 32 blocks. Minecraft fades the ground shadow out by 16 blocks on its own, so the nametag distance only affects shadows when you set it lower than that. Past 72 blocks, it stops drawing the sheep too. Woolly stays in the world. You can adjust both distances separately under **Entity Rendering**.
+
+Players, the ender dragon, withers, end crystals, ghasts and lightning ignore the limit, as do glowing entities and vehicles carrying a player. Edit **Always render these entities** to change the list.
 
 ## What else changes?
 
-- **Mob AI** updates less often as mobs move farther from the nearest player. This affects sensing, target selection and navigation within simulation distance.
-- **Dropped items and XP orbs** tick less often in distant piles. Movement, merging and despawning can take longer.
+- **Mob AI** updates less often as mobs move farther from the nearest player. This affects sensing and decisions within simulation distance. Mobs still follow their path, and mobs that are fighting keep their full AI. Withers and wardens are excluded by default. Add `minecraft:villager` under **Mob AI → Never throttle these mobs** if a distant villager farm needs vanilla timing.
+- **Dropped items and XP orbs** tick less often once they lie still far from every player. Moving items keep full speed, and merging and despawning keep vanilla timing.
 - **Block entities** such as furnaces can run more slowly at a distance. Hoppers, pistons, beacons, conduits, brewing stands, sculk sensors and sculk shriekers are excluded by default. Edit **Block Entities → Excluded types** if a machine needs normal timing.
 - **Block entity renderers** have a separate distance limit for details such as sign text, chest lids, skulls and banners.
-- **Particles** have a distance cutoff and a chance to spawn within that range. The density setting applies alongside Minecraft's own **Particles** option.
+- **Particles** have a distance cutoff and a chance to spawn within that range. The density setting applies alongside Minecraft's own **Particles** option. Particles the game always forces to show, such as explosions, are never dropped.
 
 In multiplayer, installing Boosters on your client changes what you see. Mob AI and server-side ticking depend on what runs on the server. In singleplayer, both run on your machine.
 
 ## Compatibility
 
-**Sodium on Fabric** and **Embeddium on NeoForge** handle chunk rendering. When Boosters detects the matching renderer, it reduces distance thresholds by 25% by default. For example, the 72-block limit becomes 54 blocks. Turn off **Extra aggressive** under **Compatibility** to restore the preset distances.
+**Sodium** handles chunk rendering. When Boosters detects it (or Embeddium on NeoForge), it reduces distance thresholds by 25% by default. For example, the 72-block limit becomes 54 blocks. Turn off **Extra aggressive** under **Compatibility** to restore the preset distances.
 
-**EntityCulling** takes over the main entity visibility check by default. Boosters still applies its own limits to nametags and shadows. **Lithium** can run alongside Boosters on Fabric without changing the preset.
+**EntityCulling** takes over the main entity visibility check by default. Boosters still applies its own limit to nametags. **Lithium** can run alongside Boosters without changing the preset.
 
 ## Compare in your world
 
-Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active preset, then toggle **Presets → Enable Boosters** and save. Compare several readings from the same view with the same render distance and other mods.
+Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active preset, then toggle **Presets → Enable Boosters** and save, or use the **Turn Boosters on/off** key. Compare several readings from the same view with the same render distance and other mods.
 
 <details>
 <summary>See an in-game comparison and read the F3 display</summary>
@@ -86,13 +92,13 @@ Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active pr
 
 This [original comparison](https://modrinth.com/mod/boosters) shows two individual FPS readings. Results depend on the scene, hardware and settings.
 
-Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many updates, entity draws and particles Boosters skipped per second. Those counters measure skipped work. Use Minecraft's FPS display to check frame rate.
+Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many updates, entity draws and particles Boosters skipped per second. From 1.4.0, both loaders show them in a **Boosters** group, which you can hide or pin in Minecraft's debug options (<kbd>F3</kbd> + <kbd>F6</kbd>). Those counters measure skipped work. Use Minecraft's FPS display to check frame rate.
 
 </details>
 
 ## Build from source
 
-Both source trees target Minecraft 26.3. The [NeoForge source](neoforge/) targets a newer game version than the published NeoForge file above. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
+Both source trees contain Boosters 1.4.0 for Minecraft 26.4.1, which is newer than the published files above. The [NeoForge source](neoforge/) builds against a NeoForge beta. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
 
 With **JDK 25**, run the Gradle wrapper from the directory for your loader.
 

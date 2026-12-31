@@ -5,30 +5,37 @@ import com.boosters.BoostersStats;
 import com.boosters.compat.ModCompat;
 import com.boosters.util.ThrottleUtil;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Throttles dropped item entities far from every player - the same "cache and
- * recheck periodically, tick less often at distance" pattern as
- * {@link MobAiThrottleMixin} and {@link BlockEntityThrottleMixin}, applied to a
- * common lag source neither of those cover (uncollected farm/mob-drop item piles).
+ * Throttles dropped items that are lying still far from every player (uncollected
+ * farm/mob-drop piles). Moving items always tick, so water streams and item elevators
+ * keep their speed no matter how far away the player is.
  *
- * <p>This graduates the tick interval rather than freezing items outright, so
- * physics, stack merging and the despawn timer all keep progressing for distant
- * items - just less often - instead of items visibly hanging mid-air or never
- * despawning while unobserved.
+ * <p>The despawn and pickup timers keep running on skipped ticks. Otherwise a throttled
+ * pile would live several times longer than vanilla's 5 minutes and end up adding lag.
  */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityThrottleMixin {
 
-	private static final double SEARCH_RADIUS = 1_000_000.0;
-	private static final int RECHECK_INTERVAL_TICKS = 10;
+	/** Vanilla only tries to merge a resting item when tickCount is a multiple of this. */
+	@Unique
+	private static final int MERGE_INTERVAL_TICKS = 40;
+	@Unique
+	private static final int INFINITE_LIFETIME = -32768;
+	@Unique
+	private static final int INFINITE_PICKUP_DELAY = 32767;
+
+	@Shadow
+	private int age;
+
+	@Shadow
+	private int pickupDelay;
 
 	@Unique
 	private int boosters$cachedInterval = 1;
@@ -44,23 +51,29 @@ public abstract class ItemEntityThrottleMixin {
 		}
 
 		ItemEntity self = (ItemEntity) (Object) this;
+		if (!ThrottleUtil.isResting(self)) {
+			return;
+		}
 
 		if (self.tickCount >= boosters$nextRecheckTick) {
 			double startDistance = config.itemThrottleStartDistance * ModCompat.distanceMultiplier();
-			double maxDistance = startDistance * 3.0;
-
-			Level level = self.level();
-			Player nearest = level.getNearestPlayer(self, SEARCH_RADIUS);
-			double distance = nearest == null ? maxDistance : Math.sqrt(nearest.distanceToSqr(self));
-
-			boosters$cachedInterval = ThrottleUtil.intervalForDistance(distance, startDistance,
-					maxDistance, 1, config.itemThrottleIntervalTicks);
-			boosters$nextRecheckTick = self.tickCount + RECHECK_INTERVAL_TICKS;
+			boosters$cachedInterval = ThrottleUtil.intervalForNearestPlayer(self.level(), self.getX(), self.getY(),
+					self.getZ(), startDistance, startDistance * 3.0, 1, config.itemThrottleIntervalTicks);
+			boosters$nextRecheckTick = ThrottleUtil.nextRecheck(self.tickCount, self.getId());
 		}
 
-		if (!ThrottleUtil.shouldTick(self.tickCount, self.getId(), boosters$cachedInterval)) {
-			BoostersStats.incrementItemTicksSkipped();
-			ci.cancel();
+		if (self.tickCount % MERGE_INTERVAL_TICKS == 0
+				|| ThrottleUtil.shouldTick(self.tickCount, self.getId(), boosters$cachedInterval)) {
+			return;
 		}
+
+		if (age != INFINITE_LIFETIME) {
+			age++;
+		}
+		if (pickupDelay > 0 && pickupDelay != INFINITE_PICKUP_DELAY) {
+			pickupDelay--;
+		}
+		BoostersStats.incrementItemTicksSkipped();
+		ci.cancel();
 	}
 }

@@ -1,7 +1,7 @@
 package com.boosters.client.mixin;
 
 import com.boosters.BoostersConfig;
-import com.boosters.compat.ModCompat;
+import com.boosters.client.AdaptiveDistance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +26,7 @@ public abstract class EntityShadowCullMixin {
 			return;
 		}
 
-		double cullDist = config.entityDetailCullDistance * ModCompat.distanceMultiplier();
+		double cullDist = config.entityDetailCullDistance * AdaptiveDistance.multiplier();
 		double cullDistSq = cullDist * cullDist;
 		if (state.distanceToCameraSq > cullDistSq) {
 			cir.setReturnValue(0.0f);

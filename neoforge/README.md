@@ -1,26 +1,28 @@
 # Boosters (NeoForge)
 
-A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boosters/), a performance mod for Minecraft 26.3. Same feature set as the Fabric build:
+A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boosters/), a performance mod for Minecraft 26.4. Same feature set as the Fabric build:
 
 - one-click presets: **Quality / Balanced / Performance / Extreme** (plus Custom once you tweak anything) - pick how aggressive it is without touching individual sliders
 - throttles AI for distant mobs beyond what vanilla already does (configurable distance/intervals) - benefit scales with mob density, biggest with farms/villages/mob clusters, marginal for a lone player with few mobs around
-- adds a hard distance cutoff for entity rendering (nametags + ground shadows included) on top of vanilla's existing off-screen/frustum culling
+- adds a hard distance cutoff for entity rendering (with a shorter one for nametags) on top of vanilla's existing off-screen/frustum culling - players, bosses, glowing entities and vehicles carrying players stay visible
 - throttles ticking of distant block entities (furnaces, signs, etc. - excluding hoppers/pistons/beacons/conduits/brewing stands/sculk so gameplay logic isn't affected) - not something vanilla does on its own
-- throttles ticking of distant dropped items and XP orbs (farm/mob-drop piles) - physics, stack merging and despawning still happen, just less often
+- throttles ticking of dropped items and XP orbs lying still far away (farm/mob-drop piles) - moving items keep full speed, stack merging and despawning keep vanilla timing
 - reduces particle count by distance and density, stacking with (not replacing) vanilla's own Particles video setting
+- optional adaptive mode: pulls render distances in further while your FPS is below a target you pick
 - limits the render distance of block entity renderer detail (chests, signs, skulls, banners) - not configurable in vanilla
-- detects installed optimization mods (FerriteCore, Krypton, Noisium, ModernFix, VMP, Iris, EntityCulling) and automatically defers to dedicated solutions (e.g. EntityCulling) instead of duplicating their work
-- automatically pulls thresholds in further when Embeddium is detected, since Embeddium removes the GPU bottleneck and makes the CPU-side throttling pay off more
-- live status line on the F3 debug screen showing what it's actually doing right now (throttled/culled counts per second), not just that it's installed
+- detects installed optimization mods (Sodium, Embeddium, Lithium, Iris, EntityCulling and others) and automatically defers to dedicated solutions (e.g. EntityCulling) instead of duplicating their work
+- automatically pulls thresholds in further when Sodium or Embeddium is detected, since they remove the GPU bottleneck and make the CPU-side throttling pay off more
+- live status group on the F3 debug screen showing what it's actually doing right now (throttled/culled counts per second), not just that it's installed
 
-## Pair it with Embeddium
+## Pair it with Sodium
 
-Boosters throttles game logic and decides what gets sent to the renderer - it doesn't replace the chunk renderer itself, that's a completely different (and much bigger) undertaking. If you want the biggest FPS gain from world rendering, install [Embeddium](https://modrinth.com/mod/embeddium) alongside Boosters. They don't overlap: Embeddium rewrites how chunks get drawn, Boosters reduces how much game logic and how many entities/particles need to be considered in the first place.
+Boosters throttles game logic and decides what gets sent to the renderer - it doesn't replace the chunk renderer itself, that's a completely different (and much bigger) undertaking. If you want the biggest FPS gain from world rendering, install [Sodium](https://modrinth.com/mod/sodium) alongside Boosters. They don't overlap: Sodium rewrites how chunks get drawn, Boosters reduces how much game logic and how many entities/particles need to be considered in the first place.
 
 ## In-game settings
 
 - Options → Mods → Boosters → Config (uses NeoForge's built-in config screen extension point, backed by Cloth Config API)
 - Keybind (default `;`, rebindable in Controls) also opens the same settings screen
+- A second keybind (unbound by default) turns Boosters on or off
 - Config is saved to `config/boosters.json`
 
 ## Requirements
