@@ -38,9 +38,13 @@ Choose a file that matches **both** your Minecraft version and your loader. Chec
 2. Install Boosters and the dependencies in the same profile. For a manual install, put the matching `.jar` files in that profile's `mods/` folder.
 3. Launch Minecraft, enter a world and press <kbd>;</kbd> to open Boosters. You can rebind the key in **Controls**, and bind **Turn Boosters on/off** there too.
 
+![The Boosters settings screen, with the preset and adaptive distance options.](docs/images/settings.png)
+
 On Fabric, [Mod Menu](https://modrinth.com/mod/modmenu) adds a shortcut to the settings. On NeoForge, open **Mods → Boosters → Config**. Both builds save settings in `config/boosters.json`.
 
 ## Presets
+
+![Quality draws mobs up to 160 blocks away, Balanced up to 112, Performance up to 72 and Extreme up to 48.](docs/images/presets.png)
 
 Start with **Performance**, the default. If mobs disappear too close to you, try **Balanced** or **Quality**. **Extreme** cuts the most detail at a distance.
 
@@ -55,11 +59,13 @@ These are the [base settings](src/main/java/com/boosters/BoostersPreset.java) be
 
 ### Adaptive distances
 
+![With FPS on target, Performance draws mobs up to 72 blocks away. With FPS too low, that can shrink to 36 blocks.](docs/images/adaptive.png)
+
 New in 1.4.0 and off by default. Turn on **Presets → Adaptive distances** and pick a target FPS. While your frame rate stays below the target, Boosters shrinks its entity, nametag, particle and block entity render distances step by step, down to 50%. They grow back once you reach the target. Mob AI and other gameplay updates never depend on your FPS.
 
 ### What happens to a named sheep?
 
-![Performance preset illustration. At 16 blocks Woolly has a name and a shadow. At 48 blocks only the sheep is visible. At 80 blocks the sheep is hidden.](docs/images/distance.svg)
+![Performance preset illustration. At 16 blocks Woolly has a name. At 48 blocks only the sheep is visible. At 80 blocks the sheep is not drawn.](docs/images/distance.png)
 
 With **Performance**, Boosters hides Woolly's name beyond 32 blocks. Minecraft fades the ground shadow out by 16 blocks on its own, so the nametag distance only affects shadows when you set it lower than that. Past 72 blocks, it stops drawing the sheep too. Woolly stays in the world. You can adjust both distances separately under **Entity Rendering**.
 
@@ -84,6 +90,8 @@ In multiplayer, installing Boosters on your client changes what you see. Mob AI 
 ## Compare in your world
 
 Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active preset, then toggle **Presets → Enable Boosters** and save, or use the **Turn Boosters on/off** key. Compare several readings from the same view with the same render distance and other mods.
+
+![The Boosters group on the F3 screen, with the preset and live counters of skipped work.](docs/images/f3-panel.png)
 
 <details>
 <summary>See an in-game comparison and read the F3 display</summary>
