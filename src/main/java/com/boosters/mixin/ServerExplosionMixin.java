@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,7 +41,7 @@ public abstract class ServerExplosionMixin {
 	private void boosters$calculateFromCache(CallbackInfoReturnable<List<BlockPos>> cir) {
 		if (boosters$isActive()) {
 			BoostersStats.incrementExplosionsOptimized();
-			cir.setReturnValue(ExplosionBlockCache.of((ServerExplosion) (Object) this).explodedPositions(damageCalculator));
+			cir.setReturnValue(new ArrayList<>(boosters$cache().explodedPositions(damageCalculator)));
 		}
 	}
 
@@ -48,7 +49,7 @@ public abstract class ServerExplosionMixin {
 			target = "Lnet/minecraft/world/level/ServerExplosion;getSeenPercent(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/Entity;)F"))
 	private float boosters$seenPercentFromCache(Vec3 center, Entity entity, Operation<Float> original) {
 		if (boosters$isActive()) {
-			return ExplosionBlockCache.of((ServerExplosion) (Object) this).seenPercent(center, entity);
+			return boosters$cache().seenPercent(entity);
 		}
 		return original.call(center, entity);
 	}
@@ -56,6 +57,12 @@ public abstract class ServerExplosionMixin {
 	@Inject(method = "explode", at = @At("RETURN"))
 	private void boosters$releaseCache(CallbackInfoReturnable<Integer> cir) {
 		ExplosionBlockCache.release();
+	}
+
+	@Unique
+	private ExplosionBlockCache boosters$cache() {
+		ServerExplosion self = (ServerExplosion) (Object) this;
+		return ExplosionBlockCache.of(self, self.level(), self.center(), self.radius());
 	}
 
 	@Unique

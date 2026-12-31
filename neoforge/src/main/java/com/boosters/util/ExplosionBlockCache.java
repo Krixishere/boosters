@@ -16,10 +16,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -48,6 +46,8 @@ public final class ExplosionBlockCache {
 
 	private Explosion owner;
 	private ServerLevel level;
+	private Vec3 center = Vec3.ZERO;
+	private float radius;
 	private int minX;
 	private int minY;
 	private int minZ;
@@ -69,10 +69,10 @@ public final class ExplosionBlockCache {
 	}
 
 	/** Re-reads the world if the cache belongs to another explosion, e.g. one set off by this one hitting an end crystal. */
-	public static ExplosionBlockCache of(Explosion explosion) {
+	public static ExplosionBlockCache of(Explosion explosion, ServerLevel level, Vec3 center, float radius) {
 		ExplosionBlockCache cache = INSTANCE.get();
 		if (cache.owner != explosion) {
-			cache.reset(explosion);
+			cache.reset(explosion, level, center, radius);
 		}
 		return cache;
 	}
@@ -84,12 +84,13 @@ public final class ExplosionBlockCache {
 		Arrays.fill(cache.chunks, null);
 	}
 
-	private void reset(Explosion explosion) {
+	private void reset(Explosion explosion, ServerLevel level, Vec3 center, float radius) {
 		owner = explosion;
-		level = explosion.level();
+		this.level = level;
+		this.center = center;
+		this.radius = radius;
 		// Entities up to twice the radius away are hit; block rays always end sooner than that.
-		int reach = Mth.ceil(explosion.radius() * 2.0F) + 3;
-		Vec3 center = explosion.center();
+		int reach = Mth.ceil(radius * 2.0F) + 3;
 		minX = Mth.floor(center.x) - reach;
 		minY = Mth.floor(center.y) - reach;
 		minZ = Mth.floor(center.z) - reach;
@@ -152,26 +153,25 @@ public final class ExplosionBlockCache {
 	}
 
 	/** Same algorithm as ServerExplosion#calculateExplodedPositions. */
-	public List<BlockPos> explodedPositions(ExplosionDamageCalculator calculator) {
+	public HashSet<BlockPos> explodedPositions(ExplosionDamageCalculator calculator) {
 		boolean breaksEverything = calculator.getClass() == ExplosionDamageCalculator.class;
 		// A HashSet filled in vanilla's order, because its iteration order decides which drops merge where.
-		Set<BlockPos> exploded = new HashSet<>();
-		Vec3 center = owner.center();
+		HashSet<BlockPos> exploded = new HashSet<>();
 		int last = RAYS_PER_AXIS - 1;
 
 		for (int rayX = 0; rayX <= last; rayX++) {
 			for (int rayY = 0; rayY <= last; rayY++) {
 				for (int rayZ = 0; rayZ <= last; rayZ++) {
 					if (rayX == 0 || rayX == last || rayY == 0 || rayY == last || rayZ == 0 || rayZ == last) {
-						castRay(rayX, rayY, rayZ, center, calculator, breaksEverything, exploded);
+						castRay(rayX, rayY, rayZ, calculator, breaksEverything, exploded);
 					}
 				}
 			}
 		}
-		return new ArrayList<>(exploded);
+		return exploded;
 	}
 
-	private void castRay(int rayX, int rayY, int rayZ, Vec3 center, ExplosionDamageCalculator calculator,
+	private void castRay(int rayX, int rayY, int rayZ, ExplosionDamageCalculator calculator,
 			boolean breaksEverything, Set<BlockPos> exploded) {
 		double dirX = rayX / 15.0F * 2.0F - 1.0F;
 		double dirY = rayY / 15.0F * 2.0F - 1.0F;
@@ -180,7 +180,7 @@ public final class ExplosionBlockCache {
 		dirX /= length;
 		dirY /= length;
 		dirZ /= length;
-		float power = owner.radius() * (0.7F + level.getRandom().nextFloat() * 0.6F);
+		float power = radius * (0.7F + level.getRandom().nextFloat() * 0.6F);
 		double x = center.x;
 		double y = center.y;
 		double z = center.z;
@@ -230,8 +230,8 @@ public final class ExplosionBlockCache {
 	}
 
 	/** Same algorithm as ServerExplosion#getSeenPercent. */
-	public float seenPercent(Vec3 center, Entity entity) {
-		float seen = countVisible(center, entity);
+	public float seenPercent(Entity entity) {
+		float seen = countVisible(entity);
 		if (!isHarmlessToHit(entity)) {
 			// Whatever happens to this entity next (a crystal exploding, a mob dying) may change blocks.
 			owner = null;
@@ -244,7 +244,7 @@ public final class ExplosionBlockCache {
 		return type == EntityTypes.TNT || type == EntityTypes.ITEM || type == EntityTypes.EXPERIENCE_ORB;
 	}
 
-	private float countVisible(Vec3 center, Entity entity) {
+	private float countVisible(Entity entity) {
 		AABB box = entity.getBoundingBox();
 		double stepX = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
 		double stepY = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);

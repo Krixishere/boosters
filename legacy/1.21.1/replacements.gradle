@@ -1,0 +1,18 @@
+// API that only has a different name before Minecraft 26, applied to the shared sources.
+ext.replacements = [
+	'import net.minecraft.resources.Identifier;': 'import net.minecraft.resources.ResourceLocation;',
+	'Identifier.': 'ResourceLocation.',
+	'Identifier ': 'ResourceLocation ',
+	'import net.minecraft.world.entity.EntityTypes;\n': '',
+	'EntityTypes.': 'EntityType.',
+	'.mainCamera().position()': '.getMainCamera().getPosition()',
+	'.currentMode()': '.getCurrentMode()',
+	'.isSolidRender()': '.isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)',
+	'packet.gameTime()': 'packet.getGameTime()',
+	'KeyMapping.Category.MISC': '"key.categories.misc"',
+	'client.canInterruptScreen()': 'client.screen == null',
+	'client.setScreenAndShow(': 'client.setScreen(',
+	// Mobs always use their look control in these versions.
+	'\t@Shadow\n\tpublic abstract boolean isLookControlActive();\n\n': '',
+	'isLookControlActive()': 'true',
+]

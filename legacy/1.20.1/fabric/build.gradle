@@ -1,0 +1,60 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+ext.layers = ['../../../src/main', '../../../src/client', '../../1.21.1/common', '../../1.21.1/fabric/src', 'src']
+ext.removed = [
+	'com/boosters/client/BoostersDebugEntry.java',
+	'com/boosters/client/mixin/DebugScreenEntryListMixin.java',
+	'com/boosters/mixin/ServerExplosionMixin.java',
+	'com/boosters/mixin/ExplosionDamageMixin.java',
+]
+apply from: 'replacements.gradle'
+apply from: '../../shared.gradle'
+
+repositories {
+	maven {
+		name = 'Shedaniel'
+		url = 'https://maven.shedaniel.me/'
+	}
+	maven {
+		name = 'TerraformersMC'
+		url = 'https://maven.terraformersmc.com/'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 17
+	it.options.encoding = 'UTF-8'
+}
+
+jar {
+	from("../../../LICENSE") {
+		rename { "${it}_boosters" }
+	}
+}
+
+remapJar {
+	archiveFileName = "boosters-${project.mod_version}+${project.minecraft_version}-fabric.jar"
+}

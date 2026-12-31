@@ -1,6 +1,6 @@
 # Boosters (NeoForge)
 
-A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boosters/), a performance mod for Minecraft 26.4. Same feature set as the Fabric build:
+A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boosters/), a performance mod for Minecraft 26.4. The build for 1.21.1 is in [`legacy/1.21.1/neoforge`](../legacy/1.21.1/neoforge). Same feature set as the Fabric build:
 
 - one-click presets: **Quality / Balanced / Performance / Extreme** (plus Custom once you tweak anything) - pick how aggressive it is without touching individual sliders
 - throttles AI for distant mobs beyond what vanilla already does (configurable distance/intervals) - benefit scales with mob density, biggest with farms/villages/mob clusters, marginal for a lone player with few mobs around
@@ -11,6 +11,9 @@ A NeoForge port of [Boosters](https://www.curseforge.com/minecraft/mc-mods/boost
 - throttles ticking of distant block entities (furnaces, signs, etc. - excluding hoppers/pistons/beacons/conduits/brewing stands/sculk so gameplay logic isn't affected) - not something vanilla does on its own
 - throttles ticking of dropped items and XP orbs lying still far away (farm/mob-drop piles) - moving items keep full speed, stack merging and despawning keep vanilla timing
 - reduces particle count by distance and density, stacking with (not replacing) vanilla's own Particles video setting
+- optional limit on how many mobs are drawn at once, nearest first
+- automatic setup that keeps the best looking settings that still reach your target FPS
+- small FPS and server speed counter in a corner of your choice
 - optional adaptive mode: pulls render distances in further while your FPS is below a target you pick
 - limits the render distance of block entity renderer detail (chests, signs, skulls, banners) - not configurable in vanilla
 - detects installed optimization mods (Sodium, Embeddium, Lithium, Iris, EntityCulling and others) and automatically defers to dedicated solutions (e.g. EntityCulling) instead of duplicating their work

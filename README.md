@@ -71,6 +71,14 @@ With **Performance**, Boosters hides Woolly's name beyond 32 blocks. Minecraft f
 
 Players, the ender dragon, withers, end crystals, ghasts and lightning ignore the limit, as do glowing entities and vehicles carrying a player. Edit **Always render these entities** to change the list.
 
+### Too many mobs at once?
+
+New in 1.6.0 and off by default. **Entity Rendering → Limit mobs in view** draws only the nearest mobs, 100 unless you change it. This helps in a packed farm right in front of you, where distance limits do nothing.
+
+### Let Boosters choose
+
+New in 1.6.0. Turn on **Presets → Set up for my computer**, save, and stand somewhere busy for up to 30 seconds. Boosters tries its settings from the best looking to the fastest and keeps the first one that reaches your target FPS. Opening a menu cancels it and restores what you had.
+
 ## Graphics
 
 New in 1.5.0. The **Graphics** tab has switches that vanilla doesn't offer, and none of them need Sodium. Everything starts switched on, so nothing changes until you pick a profile.
@@ -115,22 +123,27 @@ Stand in one spot facing a busy area. Press <kbd>F3</kbd> to check the active pr
 
 This [original comparison](https://modrinth.com/mod/boosters) shows two individual FPS readings. Results depend on the scene, hardware and settings.
 
-Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many updates, entity draws and particles Boosters skipped per second. From 1.4.0, both loaders show them in a **Boosters** group, which you can hide or pin in Minecraft's debug options (<kbd>F3</kbd> + <kbd>F6</kbd>). Those counters measure skipped work. Use Minecraft's FPS display to check frame rate.
+Boosters 1.3.2 shows the version and preset. Fabric 1.3.4.1 also shows how many updates, entity draws and particles Boosters skipped per second. From 1.4.0, both loaders show them in a **Boosters** group, which you can hide or pin in Minecraft's debug options (<kbd>F3</kbd> + <kbd>F6</kbd>). Those counters measure skipped work. Use Minecraft's FPS display to check frame rate, or turn on **FPS & Debug → Show FPS counter** (new in 1.6.0) for a small counter with FPS and server speed in a corner of your choice.
 
 </details>
 
 ## Build from source
 
-Both source trees contain Boosters 1.5.0 for Minecraft 26.4.1, which is newer than the published files above. The [NeoForge source](neoforge/) builds against a NeoForge beta. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
+The source contains Boosters 1.6.0, which is newer than the published files above, with the same features for every version below. The 26.4.1 [NeoForge source](neoforge/) builds against a NeoForge beta. Check the [build results](https://github.com/Krixishere/boosters/actions/workflows/build.yml) before building.
 
-With **JDK 25**, run the Gradle wrapper from the directory for your loader.
+With **JDK 25**, run the Gradle wrapper from the directory in the table.
 
-| Loader | Directory | Build | Start a development client |
+| Minecraft | Loader | Directory | Build |
 | --- | --- | --- | --- |
-| Fabric | Repository root | `./gradlew build` | `./gradlew runClient` |
-| NeoForge | `neoforge/` | `./gradlew build` | `./gradlew runClient` |
+| 26.4.1 | Fabric | Repository root | `./gradlew build` |
+| 26.4.1 | NeoForge | `neoforge/` | `./gradlew build` |
+| 1.21 and 1.21.1 | Fabric | Repository root | `./gradlew -p legacy/1.21.1/fabric build` |
+| 1.21.1 | NeoForge | Repository root | `./gradlew -p legacy/1.21.1/neoforge build` |
+| 1.20.1 | Fabric | Repository root | `./gradlew -p legacy/1.20.1/fabric build` |
 
-On Windows, use `.\gradlew.bat` in place of `./gradlew`. Each build writes its JAR to its own `build/libs/` directory.
+Replace `build` with `runClient` to start a development client. On Windows, use `.\gradlew.bat` in place of `./gradlew`. Each build writes its JAR to its own `build/libs/` directory.
+
+The builds in [`legacy/`](legacy/) use the main source and replace only the files that Minecraft's older code needs, so most changes reach every version at once. To play, 1.21.1 needs Java 21 and 1.20.1 needs Java 17.
 
 ## Bugs and security
 

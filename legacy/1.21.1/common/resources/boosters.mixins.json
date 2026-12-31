@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "com.boosters.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"MobAiThrottleMixin",
+		"BlockEntityThrottleMixin",
+		"ItemEntityThrottleMixin",
+		"ExperienceOrbThrottleMixin",
+		"ExplosionMixin",
+		"ExplosionDamageMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
