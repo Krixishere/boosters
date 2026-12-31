@@ -3,6 +3,7 @@ package com.boosters.client;
 import com.boosters.BoostersConfig;
 import com.boosters.BoostersPreset;
 import com.boosters.GraphicsProfile;
+import com.boosters.HudPosition;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -51,6 +52,7 @@ public final class BoostersConfigScreen {
 		BoostersPreset[] selectedPreset = { config.preset };
 		GraphicsProfile profileAtOpen = config.graphicsProfile;
 		GraphicsProfile[] selectedProfile = { config.graphicsProfile };
+		boolean[] startAutoSetup = { false };
 		builder.setSavingRunnable(() -> {
 			BoostersPreset chosen = selectedPreset[0];
 			if (chosen != BoostersPreset.CUSTOM && chosen != presetAtOpen) {
@@ -67,6 +69,9 @@ public final class BoostersConfigScreen {
 				config.graphicsProfile = GraphicsProfile.matching(config);
 			}
 			BoostersConfig.save();
+			if (startAutoSetup[0]) {
+				AutoSetup.request();
+			}
 		});
 
 		category("presets");
@@ -78,6 +83,7 @@ public final class BoostersConfigScreen {
 				.setTooltip(text("preset.tooltip"))
 				.build());
 		note("presets.note");
+		toggle("autosetup", false, false, v -> startAutoSetup[0] = v);
 		toggle("adaptive", config.enableAdaptiveMode, defaults.enableAdaptiveMode, v -> config.enableAdaptiveMode = v);
 		slider("adaptive.target", config.adaptiveTargetFps, defaults.adaptiveTargetFps, 20, 240, v -> config.adaptiveTargetFps = v);
 
@@ -123,6 +129,8 @@ public final class BoostersConfigScreen {
 		decimal("entities.max", config.entityCullingMaxDistance, defaults.entityCullingMaxDistance, 8.0, 512.0, v -> config.entityCullingMaxDistance = v);
 		decimal("entities.detail", config.entityDetailCullDistance, defaults.entityDetailCullDistance, 4.0, 256.0, v -> config.entityDetailCullDistance = v);
 		list("entities.exclude", config.entityCullingExcludeTypes, defaults.entityCullingExcludeTypes, v -> config.entityCullingExcludeTypes = v);
+		toggle("entities.limit", config.limitVisibleMobs, defaults.limitVisibleMobs, v -> config.limitVisibleMobs = v);
+		slider("entities.limit_max", config.maxVisibleMobs, defaults.maxVisibleMobs, 10, 500, v -> config.maxVisibleMobs = v);
 
 		category("block_entities");
 		toggle("block_entities.enabled", config.enableBlockEntityThrottle, defaults.enableBlockEntityThrottle, v -> config.enableBlockEntityThrottle = v);
@@ -151,6 +159,13 @@ public final class BoostersConfigScreen {
 		toggle("compat.sodium", config.extraAggressiveWithSodium, defaults.extraAggressiveWithSodium, v -> config.extraAggressiveWithSodium = v);
 
 		category("debug");
+		toggle("debug.hud", config.showHud, defaults.showHud, v -> config.showHud = v);
+		category.addEntry(entry.startEnumSelector(text("debug.hud_position"), HudPosition.class, config.hudPosition)
+				.setEnumNameProvider(p -> text("debug.hud_position." + p.name().toLowerCase(Locale.ROOT)))
+				.setDefaultValue(defaults.hudPosition)
+				.setSaveConsumer(v -> config.hudPosition = v)
+				.setTooltip(text("debug.hud_position.tooltip"))
+				.build());
 		toggle("debug.f3", config.showF3Status, defaults.showF3Status, v -> config.showF3Status = v);
 
 		return builder.build();

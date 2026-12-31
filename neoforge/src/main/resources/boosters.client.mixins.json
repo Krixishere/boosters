@@ -12,6 +12,8 @@
 		"EntityShadowCullMixin",
 		"FogMixin",
 		"ParticleReductionMixin",
+		"PerformanceHudMixin",
+		"ServerTimeMixin",
 		"SkyDetailMixin",
 		"SpriteAnimationMixin",
 		"SpriteContentsMixin",

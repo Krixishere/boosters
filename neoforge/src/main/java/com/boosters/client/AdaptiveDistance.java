@@ -47,7 +47,7 @@ public final class AdaptiveDistance {
 	}
 
 	/** A target above the player's own FPS cap could never be met, which would pin the scale at its minimum. */
-	private static int reachableTarget(Minecraft client, int targetFps) {
+	static int reachableTarget(Minecraft client, int targetFps) {
 		int target = Math.min(targetFps, client.options.framerateLimit().get());
 		Monitor monitor = client.options.enableVsync().get() ? client.getWindow().findBestMonitor() : null;
 		if (monitor != null && monitor.currentMode().getRefreshRate() > 0) {

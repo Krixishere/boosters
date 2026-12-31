@@ -59,6 +59,9 @@ public final class BoostersConfig {
 
 	/** Skips entities and block entities that are completely behind solid blocks. */
 	public boolean enableOcclusionCulling = true;
+	/** Draws only the nearest mobs when more than {@link #maxVisibleMobs} are in view. */
+	public boolean limitVisibleMobs = false;
+	public int maxVisibleMobs = 100;
 
 	// --- Block entity (chest, furnace, sign, etc.) tick throttling ---
 	public boolean enableBlockEntityThrottle = true;
@@ -113,6 +116,10 @@ public final class BoostersConfig {
 	public boolean showDistanceFog = true;
 	public boolean limitUnfocusedFps = false;
 	public int unfocusedFps = 30;
+
+	// --- FPS and server lag counter ---
+	public boolean showHud = false;
+	public HudPosition hudPosition = HudPosition.TOP_LEFT;
 
 	// --- Compatibility with other optimization mods ---
 	/** When a dedicated entity-culling mod is detected, let it own culling instead of fighting it. */
@@ -180,6 +187,8 @@ public final class BoostersConfig {
 		blockEntityRendererDistanceMultiplier = Math.clamp(blockEntityRendererDistanceMultiplier, 0.1, 1.0);
 		adaptiveTargetFps = Math.clamp(adaptiveTargetFps, 20, 240);
 		maxExplosionSmokePerTick = Math.clamp(maxExplosionSmokePerTick, 1, 200);
+		maxVisibleMobs = Math.clamp(maxVisibleMobs, 10, 500);
+		hudPosition = Objects.requireNonNullElse(hudPosition, HudPosition.TOP_LEFT);
 		unfocusedFps = Math.clamp(unfocusedFps, 5, 120);
 		graphicsProfile = GraphicsProfile.matching(this);
 	}
