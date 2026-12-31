@@ -22,6 +22,8 @@ public final class ModCompat {
 
 	private static boolean entityCullingModPresent;
 	private static boolean sodiumPresent;
+	private static boolean lithiumPresent;
+	private static boolean shaderModPresent;
 	private static boolean initialized;
 
 	// Built once during init() and never touched again - the F3 status line reads this
@@ -41,6 +43,8 @@ public final class ModCompat {
 		FabricLoader loader = FabricLoader.getInstance();
 		entityCullingModPresent = loader.isModLoaded("entityculling");
 		sodiumPresent = loader.isModLoaded("sodium");
+		lithiumPresent = loader.isModLoaded("lithium");
+		shaderModPresent = loader.isModLoaded("iris");
 
 		checkMod(loader, "sodium", "Sodium");
 		checkMod(loader, "entityculling", "EntityCulling");
@@ -54,7 +58,7 @@ public final class ModCompat {
 		logIfPresent(loader, "immediatelyfast", "ImmediatelyFast", "HUD/text/immediate-mode rendering optimization - different subsystem, no conflict");
 		logIfPresent(loader, "vmp", "VMP", "server chunk/network throughput optimization - different subsystem, no conflict");
 		logIfPresent(loader, "bobby", "Bobby", "distant chunk caching - different subsystem, no conflict");
-		logIfPresent(loader, "iris", "Iris", "shaders - different subsystem, no conflict");
+		logIfPresent(loader, "iris", "Iris", "shaders - Boosters keeps drawing things behind walls, since their shadows need them");
 		if (entityCullingModPresent) {
 			BoostersMod.LOGGER.info(
 					"Detected a dedicated entity-culling mod (entityculling) - Boosters is disabling its own entity culling to avoid duplicating it.");
@@ -87,6 +91,15 @@ public final class ModCompat {
 			BoostersMod.LOGGER.info("Detected installed optimization mod '{}': {}.", modId, note);
 			detectedMods.add(displayName);
 		}
+	}
+
+	public static boolean shouldDeferExplosions() {
+		return lithiumPresent;
+	}
+
+	/** Shader packs draw shadows of things the camera can't see, so those have to stay. */
+	public static boolean shouldDeferOcclusionCulling() {
+		return shaderModPresent || shouldDeferEntityCulling();
 	}
 
 	public static boolean shouldDeferEntityCulling() {

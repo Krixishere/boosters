@@ -20,12 +20,16 @@ public final class BoostersStats {
 	private static final LongAdder itemTicksSkipped = new LongAdder();
 	private static final LongAdder entitiesCulled = new LongAdder();
 	private static final LongAdder particlesDropped = new LongAdder();
+	private static final LongAdder hiddenBehindBlocks = new LongAdder();
+	private static final LongAdder explosionsOptimized = new LongAdder();
 
 	private static volatile long aiStepsSkippedPerSecond;
 	private static volatile long blockEntityTicksSkippedPerSecond;
 	private static volatile long itemTicksSkippedPerSecond;
 	private static volatile long entitiesCulledPerSecond;
 	private static volatile long particlesDroppedPerSecond;
+	private static volatile long hiddenBehindBlocksPerSecond;
+	private static volatile long explosionsOptimizedPerSecond;
 
 	public static void incrementAiStepsSkipped() {
 		aiStepsSkipped.increment();
@@ -47,12 +51,22 @@ public final class BoostersStats {
 		particlesDropped.increment();
 	}
 
+	public static void incrementHiddenBehindBlocks() {
+		hiddenBehindBlocks.increment();
+	}
+
+	public static void incrementExplosionsOptimized() {
+		explosionsOptimized.increment();
+	}
+
 	public static void snapshotAndReset() {
 		aiStepsSkippedPerSecond = aiStepsSkipped.sumThenReset();
 		blockEntityTicksSkippedPerSecond = blockEntityTicksSkipped.sumThenReset();
 		itemTicksSkippedPerSecond = itemTicksSkipped.sumThenReset();
 		entitiesCulledPerSecond = entitiesCulled.sumThenReset();
 		particlesDroppedPerSecond = particlesDropped.sumThenReset();
+		hiddenBehindBlocksPerSecond = hiddenBehindBlocks.sumThenReset();
+		explosionsOptimizedPerSecond = explosionsOptimized.sumThenReset();
 	}
 
 	public static long aiStepsSkippedPerSecond() {
@@ -73,5 +87,13 @@ public final class BoostersStats {
 
 	public static long particlesDroppedPerSecond() {
 		return particlesDroppedPerSecond;
+	}
+
+	public static long hiddenBehindBlocksPerSecond() {
+		return hiddenBehindBlocksPerSecond;
+	}
+
+	public static long explosionsOptimizedPerSecond() {
+		return explosionsOptimizedPerSecond;
 	}
 }

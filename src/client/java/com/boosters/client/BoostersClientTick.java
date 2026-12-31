@@ -25,13 +25,21 @@ public final class BoostersClientTick {
 	public static void onClientTick(Minecraft client) {
 		while (OPEN_CONFIG.consumeClick()) {
 			if (client.canInterruptScreen()) {
+				AutoSetup.cancel(client);
 				client.setScreenAndShow(BoostersConfigScreen.build(null));
 			}
 		}
 		while (TOGGLE.consumeClick()) {
+			AutoSetup.cancel(client);
 			toggle(client);
 		}
 
+		OcclusionCulling.tick(client);
+		MobLimit.tick();
+		AutoSetup.tick(client);
+		if (client.level == null) {
+			PerformanceHud.reset();
+		}
 		if (++tickCounter >= TICKS_PER_SECOND) {
 			tickCounter = 0;
 			BoostersStats.snapshotAndReset();
@@ -43,9 +51,7 @@ public final class BoostersClientTick {
 		BoostersConfig config = BoostersConfig.get();
 		config.enabled = !config.enabled;
 		BoostersConfig.save();
-		if (client.player != null) {
-			client.player.sendOverlayMessage(
-					Component.translatable(config.enabled ? "boosters.toggled.on" : "boosters.toggled.off"));
-		}
+		ClientCompat.showMessage(client,
+				Component.translatable(config.enabled ? "boosters.toggled.on" : "boosters.toggled.off"));
 	}
 }

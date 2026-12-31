@@ -3,11 +3,13 @@ package com.boosters.client.mixin;
 import com.boosters.BoostersConfig;
 import com.boosters.BoostersStats;
 import com.boosters.client.AdaptiveDistance;
+import com.boosters.client.MobLimit;
 import com.boosters.compat.ModCompat;
 import com.boosters.util.EntityTypeFilter;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -41,6 +43,19 @@ public abstract class EntityDistanceCullMixin {
 			BoostersStats.incrementEntitiesCulled();
 			cir.setReturnValue(false);
 		}
+	}
+
+	@Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
+	private void boosters$limitMobs(Entity entity, Frustum culler, double camX, double camY, double camZ,
+			float partialTicks, CallbackInfoReturnable<Boolean> cir) {
+		BoostersConfig config = BoostersConfig.get();
+		if (!cir.getReturnValue() || !config.enabled || !config.limitVisibleMobs || !(entity instanceof Mob)
+				|| boosters$mustStayVisible(entity, config)
+				|| MobLimit.allows(entity.getId(), entity.distanceToSqr(camX, camY, camZ))) {
+			return;
+		}
+		BoostersStats.incrementEntitiesCulled();
+		cir.setReturnValue(false);
 	}
 
 	/** Glowing entities are meant to be seen from afar, and a vehicle shouldn't vanish from under a visible player. */

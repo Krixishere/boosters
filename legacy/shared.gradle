@@ -1,0 +1,50 @@
+// Builds one Minecraft version out of layers of source folders. A file in a later layer replaces
+// the file with the same path in an earlier one, so each version only holds what differs from the
+// main source tree. Expects ext.layers (folders that contain java/ and resources/) and
+// optionally ext.removed (paths the version has no use for) and ext.replacements (renamed API).
+
+def removed = project.findProperty('removed') ?: []
+def replacements = project.findProperty('replacements') ?: [:]
+
+def filesByPath = { String kind ->
+	def files = new TreeMap<String, File>()
+	layers.each { layer ->
+		def dir = file("${layer}/${kind}")
+		if (dir.exists()) {
+			fileTree(dir).visit { if (!it.directory) files[it.relativePath.pathString] = it.file }
+		}
+	}
+	files.keySet().removeAll(removed)
+	return files
+}
+
+def layered = { String taskName, String kind, boolean rename ->
+	tasks.register(taskName) {
+		def output = layout.buildDirectory.dir("layered/${kind}")
+		inputs.files(provider { filesByPath(kind).values() })
+		inputs.property('removed', removed)
+		inputs.property('replacements', replacements)
+		outputs.dir(output)
+		doLast {
+			def root = output.get().asFile
+			root.deleteDir()
+			filesByPath(kind).each { path, source ->
+				def target = new File(root, path)
+				target.parentFile.mkdirs()
+				if (rename) {
+					def text = source.getText('UTF-8')
+					replacements.each { from, to -> text = text.replace(from, to) }
+					target.setText(text, 'UTF-8')
+				} else {
+					target.bytes = source.bytes
+				}
+			}
+		}
+	}
+}
+
+def javaTask = layered('layeredJava', 'java', true)
+def resourcesTask = layered('layeredResources', 'resources', false)
+
+sourceSets.main.java.srcDirs = [javaTask]
+sourceSets.main.resources.srcDirs = [resourcesTask]

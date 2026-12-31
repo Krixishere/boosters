@@ -1,4 +1,4 @@
-# Automatically build both loader ports (Fabric and NeoForge) and run any
+# Automatically build every loader and Minecraft version and run any
 # configured tests for every push and submitted pull request. This can help
 # catch issues that only occur on certain platforms or Java versions, and
 # provides a first line of defence against bad commits - and against one
@@ -55,3 +55,34 @@ jobs:
         with:
           name: boosters-neoforge
           path: neoforge/build/libs/
+
+  build-legacy:
+    name: build (${{ matrix.version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [1.21.1/fabric, 1.21.1/neoforge, 1.20.1/fabric]
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          # The last one listed is the default: Gradle runs on 25, NeoForge 1.21.1 compiles with 21.
+          java-version: |
+            21
+            25
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: name the artifact
+        id: artifact
+        run: echo "name=boosters-$(echo '${{ matrix.version }}' | tr / -)" >> "$GITHUB_OUTPUT"
+      - name: build
+        run: ./gradlew -p legacy/${{ matrix.version }} build
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: legacy/${{ matrix.version }}/build/libs/

@@ -48,7 +48,9 @@ public final class BoostersDebugEntry implements DebugScreenEntry {
 		skipped(displayer, "Block entity ticks skipped", BoostersStats.blockEntityTicksSkippedPerSecond());
 		skipped(displayer, "Item/XP orb ticks skipped", BoostersStats.itemTicksSkippedPerSecond());
 		skipped(displayer, "Entity draws culled", BoostersStats.entitiesCulledPerSecond());
+		skipped(displayer, "Hidden behind blocks", BoostersStats.hiddenBehindBlocksPerSecond());
 		skipped(displayer, "Particles dropped", BoostersStats.particlesDroppedPerSecond());
+		skipped(displayer, "Explosions sped up", BoostersStats.explosionsOptimizedPerSecond());
 		displayer.addFactToGroup(GROUP, "Detected mods", fact -> fact.value(ModCompat.detectedModsSummary()));
 		if (ModCompat.shouldDeferEntityCulling()) {
 			displayer.addToGroup(GROUP, "Entity culling left to EntityCulling");

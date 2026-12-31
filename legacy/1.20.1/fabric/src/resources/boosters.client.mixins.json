@@ -1,0 +1,29 @@
+{
+	"required": true,
+	"package": "com.boosters.client.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"BlockEntityOcclusionMixin",
+		"BlockEntityRendererDistanceMixin",
+		"DebugTextMixin",
+		"EntityDistanceCullMixin",
+		"EntityNameTagCullMixin",
+		"EntityOcclusionMixin",
+		"EntityShadowCullMixin",
+		"FogMixin",
+		"ParticleReductionMixin",
+		"PerformanceHudMixin",
+		"ServerTimeMixin",
+		"SkyDetailMixin",
+		"SpriteAnimationMixin",
+		"SpriteContentsMixin",
+		"UnfocusedFpsMixin",
+		"WeatherMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
